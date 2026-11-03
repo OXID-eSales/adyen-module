@@ -34,6 +34,7 @@ class AdyenAPIPayments
     protected array $lineItems;
     protected array $deliveryAddress;
     protected array $shopperName;
+    protected bool $manualCapture = false;
 
     public function setReference(string $reference): void
     {
@@ -136,9 +137,18 @@ class AdyenAPIPayments
         $this->shopperName = $shopperName;
     }
 
+    /**
+     * Authorise only, the capture is triggered later from the shop. Without it Adyen applies the
+     * capture delay of the merchant account.
+     */
+    public function setManualCapture(bool $manualCapture): void
+    {
+        $this->manualCapture = $manualCapture;
+    }
+
     public function getAdyenPaymentsParams(): array
     {
-        return [
+        $params = [
             'paymentMethod' => $this->paymentMethod,
             'browserInfo' => $this->browserInfo,
             'amount' => [
@@ -185,5 +195,11 @@ class AdyenAPIPayments
             'origin' => $this->origin,
             'lineItems' => $this->lineItems
         ];
+
+        if ($this->manualCapture) {
+            $params['additionalData'] = ['manualCapture' => 'true'];
+        }
+
+        return $params;
     }
 }
