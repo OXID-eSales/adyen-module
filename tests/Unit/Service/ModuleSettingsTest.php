@@ -48,7 +48,8 @@ final class ModuleSettingsTest extends UnitTestCase
         $gettingValues = [
             Module::ADYEN_CAPTURE_DELAY_MANUAL => true,
             Module::ADYEN_CAPTURE_DELAY_IMMEDIATE => false,
-            Module::ADYEN_CAPTURE_DELAY_DAYS => false
+            // PayPal has no "days", a value saved before is handled as "manual"
+            Module::ADYEN_CAPTURE_DELAY_DAYS => $paymentId === Module::PAYMENT_PAYPAL_ID
         ];
 
         foreach ($gettingValues as $gettingKey => $gettingValue) {

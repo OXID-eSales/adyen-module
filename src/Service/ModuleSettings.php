@@ -212,7 +212,18 @@ class ModuleSettings
     {
         /** @var null|string $captureDelay */
         $captureDelay = $this->getSettingValue(self::CAPTURE_DELAY . $paymentId);
-        return $captureDelay ?? '';
+        $captureDelay = $captureDelay ?? '';
+
+        // PayPal no longer offers "days" (always authorised only, see Payment::collectPayments()).
+        // A value saved before is handled as "manual", so the capture stays possible in the backend.
+        if (
+            $paymentId === Module::PAYMENT_PAYPAL_ID
+            && $captureDelay === Module::ADYEN_CAPTURE_DELAY_DAYS
+        ) {
+            return Module::ADYEN_CAPTURE_DELAY_MANUAL;
+        }
+
+        return $captureDelay;
     }
 
     /**

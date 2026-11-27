@@ -118,14 +118,15 @@ class Payment extends PaymentBase
         $payments->setPlatformVersion(Module::MODULE_PLATFORM_VERSION);
         $payments->setPlatformIntegrator(Module::MODULE_PLATFORM_INTEGRATOR);
 
-        // Adyen creates the PayPal order itself, with the capture delay of the merchant account
-        // unless the request says otherwise. The PayPal button is rendered with the intent of the
-        // module setting (see JSAPITemplateConfiguration), and the PayPal SDK refuses an order
-        // whose intent differs: request the manual capture explicitly, so the order is created
-        // with intent "authorize" whatever the merchant account is configured to.
+        // PayPal is always authorised only. Adyen creates the PayPal order itself, with the
+        // capture delay of the merchant account unless the request says otherwise, while the
+        // PayPal SDK is loaded with the intent of the PayPal connection ("authorize" for an
+        // "authorisation & capture" connection, from /paymentMethods). The SDK refuses an order
+        // whose intent differs and closes the window. For the setting "immediate" the module
+        // captures right after the authorisation (PaymentGateway), for "manual" the capture is
+        // triggered in the shop backend.
         $payments->setManualCapture(
             ($paymentState['paymentMethod']['type'] ?? '') === 'paypal'
-            && $this->moduleSettings->isManualCapture(Module::PAYMENT_PAYPAL_ID)
         );
 
         $payments->setDeliveryAddress($this->userAddressService->getAdyenDeliveryAddress($user));

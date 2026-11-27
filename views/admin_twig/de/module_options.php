@@ -91,6 +91,17 @@ $aLang = array_merge(
     $aLang,
     $moduleOptionsCaptureDelay->getTranslationDEArrayForOption($keyDelayPayPal, $descPayPal),
 );
+// PayPal: own help text, the general one names the delay "after n days", which PayPal does not offer
+$aLang = array_merge(
+    $aLang,
+    [
+        'HELP_' . $keyDelayPayPal =>
+            'PayPal wird immer nur autorisiert. "Sofort": Der Shop zieht den Betrag direkt nach der Autorisierung ein.'
+            . ' "Manuell": Der Geldeinzug wird unter Bestellungen verwalten > Bestellungen > Reiter Adyen angestoßen.'
+            . ' Voraussetzung ist eine PayPal-Verbindung in Adyen mit "Autorisierung & Capture" (AUTH), die der'
+            . ' Adyen-Support einrichtet. Die Verzögerung "n Tagen" gibt es für PayPal nicht.',
+    ]
+);
 $aLang = array_merge(
     $aLang,
     $moduleOptionsCaptureDelay->getTranslationDEArrayForOption($keyDelayGooglePay, $descGooglePay),
