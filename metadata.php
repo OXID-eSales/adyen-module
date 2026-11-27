@@ -276,8 +276,9 @@ $aModule = [
             'name' => ModuleSettings::CAPTURE_DELAY . Module::PAYMENT_PAYPAL_ID,
             'type' => 'select',
             'value' => Module::ADYEN_CAPTURE_DELAY_MANUAL,
+            // no "days" for PayPal: PayPal is always authorised only (manualCapture), so the capture
+            // delay of the merchant account never applies
             'constraints' => Module::ADYEN_CAPTURE_DELAY_MANUAL . '|' .
-                Module::ADYEN_CAPTURE_DELAY_DAYS . '|' .
                 Module::ADYEN_CAPTURE_DELAY_IMMEDIATE
         ],
         [

@@ -159,7 +159,7 @@ const configuration = {
             },
         [{elseif $isOrderPage && $orderPaymentPayPal}]
             paypal: {
-                intent: "[{$payPalIntent}]",
+                intent: "authorize",
                 merchantId: "[{$payPalMerchantId}]",
                 onClick: () => {
                     // onClick is called when the button is clicked.

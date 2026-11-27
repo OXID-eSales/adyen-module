@@ -90,6 +90,17 @@ $aLang = array_merge(
     $aLang,
     $moduleOptionsCaptureDelay->getTranslationENArrayForOption($keyDelayPayPal, $descPayPal),
 );
+// PayPal: own help text, the general one names the delay "after n days", which PayPal does not offer
+$aLang = array_merge(
+    $aLang,
+    [
+        'HELP_' . $keyDelayPayPal =>
+            'PayPal is always authorised only. "Immediate": the shop captures the amount right after the authorisation.'
+            . ' "Manual": the capture is initiated under Manage Orders > Orders > Tab Adyen.'
+            . ' This requires a PayPal connection in Adyen with "authorisation & capture" (AUTH), set up by the'
+            . ' Adyen support. The delay "n Days" is not available for PayPal.',
+    ]
+);
 $aLang = array_merge(
     $aLang,
     $moduleOptionsCaptureDelay->getTranslationENArrayForOption($keyDelayGooglePay, $descGooglePay),
