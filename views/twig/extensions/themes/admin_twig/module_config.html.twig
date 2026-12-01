@@ -21,6 +21,38 @@
                 <b>{% if oViewConf.checkAdyenHealth() %}{{ translate({ ident: "GENERAL_YES" }) }}{% else %}{{ translate({ ident: "GENERAL_NO" }) }}{% endif %}</b>
             </li>
         </ol><br />
+        {# the capture settings at Adyen are the only source of truth, the module has no capture setting of its own #}
+        {% set adyenCapture = oViewConf.getAdyenCaptureSettings() %}
+        <h3>{{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_HEAD" }) }}</h3>
+        <ol>
+            <li>
+                {{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_MERCHANT", suffix: "COLON" }) }}
+                {% if not adyenCapture.fromAdyen %}
+                    <b>{{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_IMMEDIATE" }) }}</b>
+                    ({{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_DEFAULT" }) }})
+                {% elseif adyenCapture.merchantCaptureDelay == 'manual' %}
+                    <b>{{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_MANUAL" }) }}</b>
+                {% elseif adyenCapture.merchantCaptureDelay == 'immediate' %}
+                    <b>{{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_IMMEDIATE" }) }}</b>
+                {% else %}
+                    <b>{{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_IMMEDIATE" }) }}</b>
+                    ({{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_DAYS" }) }}: {{ adyenCapture.merchantCaptureDelay }})
+                {% endif %}
+            </li>
+            <li>
+                {{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_PAYPAL", suffix: "COLON" }) }}
+                {% if adyenCapture.payPalIntent == 'capture' %}
+                    <b>{{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_PAYPAL_SALE" }) }}</b>
+                {% elseif adyenCapture.payPalIntent == 'authorize' %}
+                    <b>{{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_PAYPAL_AUTH" }) }}</b>
+                {% else %}
+                    <b>{{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_PAYPAL_UNKNOWN" }) }}</b>
+                {% endif %}
+            </li>
+            <li>
+                {{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_HINT" }) }}
+            </li>
+        </ol><br />
         <h3>{{ translate({ ident: "OSC_ADYEN_CONFIG_OPTIONS" }) }}</h3>
     {% endif %}
     {{ parent() }}

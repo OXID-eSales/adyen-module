@@ -173,79 +173,8 @@ $aModule = [
             'type' => 'str',
             'value' => ''
         ],
-        [
-            'group' => 'osc_adyen_CaptureDelay',
-            'name' => ModuleSettings::CAPTURE_DELAY . Module::PAYMENT_CREDITCARD_ID,
-            'type' => 'select',
-            'value' => Module::ADYEN_CAPTURE_DELAY_MANUAL,
-            'constraints' => Module::ADYEN_CAPTURE_DELAY_MANUAL . '|' .
-                Module::ADYEN_CAPTURE_DELAY_DAYS . '|' .
-                Module::ADYEN_CAPTURE_DELAY_IMMEDIATE
-        ],
-        [
-            'group' => 'osc_adyen_CaptureDelay',
-            'name' => ModuleSettings::CAPTURE_DELAY . Module::PAYMENT_PAYPAL_ID,
-            'type' => 'select',
-            'value' => Module::ADYEN_CAPTURE_DELAY_MANUAL,
-            // no "days" for PayPal: PayPal is always authorised only (manualCapture), so the capture
-            // delay of the merchant account never applies
-            'constraints' => Module::ADYEN_CAPTURE_DELAY_MANUAL . '|' .
-                Module::ADYEN_CAPTURE_DELAY_IMMEDIATE
-        ],
-        [
-            'group' => 'osc_adyen_CaptureDelay',
-            'name' => ModuleSettings::CAPTURE_DELAY . Module::PAYMENT_GOOGLE_PAY_ID,
-            'type' => 'select',
-            'value' => Module::ADYEN_CAPTURE_DELAY_MANUAL,
-            'constraints' => Module::ADYEN_CAPTURE_DELAY_MANUAL . '|' .
-                Module::ADYEN_CAPTURE_DELAY_DAYS . '|' .
-                Module::ADYEN_CAPTURE_DELAY_IMMEDIATE
-        ],
-        [
-            'group' => 'osc_adyen_CaptureDelay',
-            'name' => ModuleSettings::CAPTURE_DELAY . Module::PAYMENT_KLARNA_IMMEDIATE_ID,
-            'type' => 'select',
-            'value' => Module::ADYEN_CAPTURE_DELAY_MANUAL,
-            'constraints' => Module::ADYEN_CAPTURE_DELAY_MANUAL . '|' .
-                Module::ADYEN_CAPTURE_DELAY_DAYS . '|' .
-                Module::ADYEN_CAPTURE_DELAY_IMMEDIATE
-        ],
-        [
-            'group' => 'osc_adyen_CaptureDelay',
-            'name' => ModuleSettings::CAPTURE_DELAY . Module::PAYMENT_KLARNA_LATER_ID,
-            'type' => 'select',
-            'value' => Module::ADYEN_CAPTURE_DELAY_MANUAL,
-            'constraints' => Module::ADYEN_CAPTURE_DELAY_MANUAL . '|' .
-                Module::ADYEN_CAPTURE_DELAY_DAYS . '|' .
-                Module::ADYEN_CAPTURE_DELAY_IMMEDIATE
-        ],
-        [
-            'group' => 'osc_adyen_CaptureDelay',
-            'name' => ModuleSettings::CAPTURE_DELAY . Module::PAYMENT_KLARNA_OVER_TIME_ID,
-            'type' => 'select',
-            'value' => Module::ADYEN_CAPTURE_DELAY_MANUAL,
-            'constraints' => Module::ADYEN_CAPTURE_DELAY_MANUAL . '|' .
-                Module::ADYEN_CAPTURE_DELAY_DAYS . '|' .
-                Module::ADYEN_CAPTURE_DELAY_IMMEDIATE
-        ],
-        [
-            'group' => 'osc_adyen_CaptureDelay',
-            'name' => ModuleSettings::CAPTURE_DELAY . Module::PAYMENT_TWINT_ID,
-            'type' => 'select',
-            'value' => Module::ADYEN_CAPTURE_DELAY_MANUAL,
-            'constraints' => Module::ADYEN_CAPTURE_DELAY_MANUAL . '|' .
-                Module::ADYEN_CAPTURE_DELAY_DAYS . '|' .
-                Module::ADYEN_CAPTURE_DELAY_IMMEDIATE
-        ],
-        [
-            'group' => 'osc_adyen_CaptureDelay',
-            'name' => ModuleSettings::CAPTURE_DELAY . Module::PAYMENT_APPLE_PAY_ID,
-            'type' => 'select',
-            'value' => Module::ADYEN_CAPTURE_DELAY_MANUAL,
-            'constraints' => Module::ADYEN_CAPTURE_DELAY_MANUAL . '|' .
-                Module::ADYEN_CAPTURE_DELAY_DAYS . '|' .
-                Module::ADYEN_CAPTURE_DELAY_IMMEDIATE
-        ],
+        // no capture setting: the capture settings at Adyen are the only source of truth
+        // (Service\AdyenCaptureSettings), shown on the module settings page
         [
             'group' => 'osc_adyen_Languages',
             'name' => ModuleSettings::LANGUAGES,

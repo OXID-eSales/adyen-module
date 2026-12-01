@@ -13,6 +13,7 @@ use OxidEsales\Eshop\Application\Model\Basket;
 use OxidEsales\Eshop\Application\Model\User;
 use OxidEsales\Eshop\Core\Registry;
 use OxidEsales\Eshop\Core\Session;
+use OxidSolutionCatalysts\Adyen\Model\PayPalIntent;
 use OxidSolutionCatalysts\Adyen\Traits\AdyenPayment;
 use OxidSolutionCatalysts\Adyen\Traits\Json;
 
@@ -73,6 +74,15 @@ class SessionSettings
         /** @var null|array $adyenPaymentMethods */
         $adyenPaymentMethods = $this->getSettingValue(self::ADYEN_SESSION_PAYMENTMETHODS_NAME);
         return $adyenPaymentMethods ?? [];
+    }
+
+    /**
+     * Intent of the PayPal connection at Adyen from the stored /paymentMethods response
+     * ("authorize", "capture" or '' if unknown)
+     */
+    public function getPayPalIntent(): string
+    {
+        return PayPalIntent::fromPaymentMethodsResponse($this->getPaymentMethods());
     }
 
     public function deletePaymentMethods(): void

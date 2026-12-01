@@ -10,20 +10,19 @@ declare(strict_types=1);
 namespace OxidSolutionCatalysts\Adyen\Service;
 
 use OxidSolutionCatalysts\Adyen\Service\Module as ModuleService;
-use OxidSolutionCatalysts\Adyen\Service\ModuleSettings as ModuleSettingsService;
 
 class PaymentConfigService
 {
     private Module $moduleService;
-    private ModuleSettings $moduleSettingsService;
+    private AdyenCaptureSettings $captureSettings;
 
     public function __construct(
         ModuleService $moduleService,
-        ModuleSettingsService $moduleSettingsService
+        AdyenCaptureSettings $captureSettings
     ) {
 
         $this->moduleService = $moduleService;
-        $this->moduleSettingsService = $moduleSettingsService;
+        $this->captureSettings = $captureSettings;
     }
 
     /**
@@ -43,23 +42,23 @@ class PaymentConfigService
     }
 
     /**
-     * Checks if the payment allow manual Capture
+     * Capture in the shop backend, according to the capture settings at Adyen
      */
     public function isAdyenManualCapture(string $paymentId): bool
     {
         return ($this->moduleService->isCaptureDelay($paymentId) &&
-            $this->moduleSettingsService->isManualCapture($paymentId)
+            $this->captureSettings->isManualCapture($paymentId)
         );
     }
 
     /**
-     * Checks if the payment allow immediate Capture
+     * Captured by the module right after the authorisation, according to the capture settings at Adyen
      */
     public function isAdyenImmediateCapture(string|null $paymentId): bool
     {
         return (!is_null($paymentId) &&
             $this->moduleService->isCaptureDelay($paymentId) &&
-            $this->moduleSettingsService->isImmediateCapture($paymentId)
+            $this->captureSettings->isImmediateCapture($paymentId)
         );
     }
 }

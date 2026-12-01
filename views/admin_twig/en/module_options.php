@@ -7,26 +7,8 @@
 
 declare(strict_types=1);
 
-use OxidSolutionCatalysts\Adyen\Core\Module;
-use OxidSolutionCatalysts\Adyen\Model\ModuleOptionsCaptureDelay;
 use OxidSolutionCatalysts\Adyen\Service\ModuleSettings;
 
-$keyDelayCreditCard = 'SHOP_MODULE_osc_adyen_CaptureDelay_' . Module::PAYMENT_CREDITCARD_ID;
-$descCreditCard = Module::PAYMENT_DEFINTIONS[Module::PAYMENT_CREDITCARD_ID]['descriptions']['en']['desc'];
-$keyDelayPayPal = 'SHOP_MODULE_osc_adyen_CaptureDelay_' . Module::PAYMENT_PAYPAL_ID;
-$descPayPal = Module::PAYMENT_DEFINTIONS[Module::PAYMENT_PAYPAL_ID]['descriptions']['en']['desc'];
-$keyDelayGooglePay = 'SHOP_MODULE_osc_adyen_CaptureDelay_' . Module::PAYMENT_GOOGLE_PAY_ID;
-$descGooglePay = Module::PAYMENT_DEFINTIONS[Module::PAYMENT_GOOGLE_PAY_ID]['descriptions']['de']['desc'];
-$keyDelayKlarnaImmediate = 'SHOP_MODULE_osc_adyen_CaptureDelay_' . Module::PAYMENT_KLARNA_IMMEDIATE_ID;
-$descKlarnaImmediate = Module::PAYMENT_DEFINTIONS[Module::PAYMENT_KLARNA_IMMEDIATE_ID]['descriptions']['de']['desc'];
-$keyDelayKlarnaLater = 'SHOP_MODULE_osc_adyen_CaptureDelay_' . Module::PAYMENT_KLARNA_LATER_ID;
-$descKlarnaLater = Module::PAYMENT_DEFINTIONS[Module::PAYMENT_KLARNA_LATER_ID]['descriptions']['de']['desc'];
-$keyDelayKlarnaOverTime = 'SHOP_MODULE_osc_adyen_CaptureDelay_' . Module::PAYMENT_KLARNA_OVER_TIME_ID;
-$descKlarnaOverTime = Module::PAYMENT_DEFINTIONS[Module::PAYMENT_KLARNA_OVER_TIME_ID]['descriptions']['de']['desc'];
-$keyDelayTwint = 'SHOP_MODULE_osc_adyen_CaptureDelay_' . Module::PAYMENT_TWINT_ID;
-$descTwint = Module::PAYMENT_DEFINTIONS[Module::PAYMENT_TWINT_ID]['descriptions']['de']['desc'];
-$keyDelayApplePay = 'SHOP_MODULE_osc_adyen_CaptureDelay_' . Module::PAYMENT_APPLE_PAY_ID;
-$descApplePay = Module::PAYMENT_DEFINTIONS[Module::PAYMENT_APPLE_PAY_ID]['descriptions']['de']['desc'];
 
 $aLang = [
     'charset' => 'UTF-8',
@@ -46,7 +28,6 @@ $aLang = [
     'SHOP_MODULE_GROUP_osc_adyen_API' => 'Adyen API',
     'SHOP_MODULE_GROUP_osc_adyen_SANDBOX' => 'Adyen Access Sandbox',
     'SHOP_MODULE_GROUP_osc_adyen_LIVE' => 'Adyen Access Live',
-    'SHOP_MODULE_GROUP_osc_adyen_CaptureDelay' => 'Capture delay for selected Payments',
     'SHOP_MODULE_GROUP_osc_adyen_Languages' => 'Language-Configuration',
     'SHOP_MODULE_GROUP_osc_adyen_Backend' => 'Backend-Options',
     'SHOP_MODULE_GROUP_osc_adyen_KLARNA' => 'Klarna Settings',
@@ -80,48 +61,3 @@ $aLang = [
         'Enter a suitable language and region localization (ISO 639-1 alpha-2 / ISO 3166-1 alpha-2) for each OXID language
         (Master Settings > Languages > Language > Language abbreviation). One line for each setting (e.g. en => en_US)',
 ];
-$moduleOptionsCaptureDelay = new ModuleOptionsCaptureDelay();
-
-$aLang = array_merge(
-    $aLang,
-    $moduleOptionsCaptureDelay->getTranslationENArrayForOption($keyDelayCreditCard, $descCreditCard),
-);
-$aLang = array_merge(
-    $aLang,
-    $moduleOptionsCaptureDelay->getTranslationENArrayForOption($keyDelayPayPal, $descPayPal),
-);
-// PayPal: own help text, the general one names the delay "after n days", which PayPal does not offer
-$aLang = array_merge(
-    $aLang,
-    [
-        'HELP_' . $keyDelayPayPal =>
-            'PayPal is always authorised only. "Immediate": the shop captures the amount right after the authorisation.'
-            . ' "Manual": the capture is initiated under Manage Orders > Orders > Tab Adyen.'
-            . ' This requires a PayPal connection in Adyen with "authorisation & capture" (AUTH), set up by the'
-            . ' Adyen support. The delay "n Days" is not available for PayPal.',
-    ]
-);
-$aLang = array_merge(
-    $aLang,
-    $moduleOptionsCaptureDelay->getTranslationENArrayForOption($keyDelayGooglePay, $descGooglePay),
-);
-$aLang = array_merge(
-    $aLang,
-    $moduleOptionsCaptureDelay->getTranslationENArrayForOption($keyDelayKlarnaImmediate, $descKlarnaImmediate),
-);
-$aLang = array_merge(
-    $aLang,
-    $moduleOptionsCaptureDelay->getTranslationENArrayForOption($keyDelayKlarnaLater, $descKlarnaLater),
-);
-$aLang = array_merge(
-    $aLang,
-    $moduleOptionsCaptureDelay->getTranslationENArrayForOption($keyDelayKlarnaOverTime, $descKlarnaOverTime),
-);
-$aLang = array_merge(
-    $aLang,
-    $moduleOptionsCaptureDelay->getTranslationENArrayForOption($keyDelayTwint, $descTwint),
-);
-$aLang = array_merge(
-    $aLang,
-    $moduleOptionsCaptureDelay->getTranslationENArrayForOption($keyDelayApplePay, $descApplePay),
-);
