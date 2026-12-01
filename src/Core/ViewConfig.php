@@ -13,6 +13,7 @@ use OxidEsales\Eshop\Application\Controller\FrontendController;
 use OxidEsales\Eshop\Application\Model\Basket;
 use OxidEsales\Eshop\Core\Registry;
 use OxidSolutionCatalysts\Adyen\Service\AdyenAPITransactionInfoService;
+use OxidSolutionCatalysts\Adyen\Service\AdyenCaptureSettings;
 use OxidEsales\Eshop\Application\Model\Payment;
 use OxidSolutionCatalysts\Adyen\Service\JSAPITemplateCheckoutCreate;
 use OxidSolutionCatalysts\Adyen\Service\JSAPITemplateConfiguration;
@@ -68,6 +69,30 @@ class ViewConfig extends ViewConfig_parent
         }
 
         return $isHealthy;
+    }
+
+    /**
+     * Capture settings at Adyen for the module settings page, reloaded from Adyen:
+     * merchantCaptureDelay ("immediate"|"manual"|number of days|''), fromAdyen (bool),
+     * payPalIntent ("authorize"|"capture"|'')
+     */
+    public function getAdyenCaptureSettings(): array
+    {
+        $captureSettings = $this->getServiceFromContainer(AdyenCaptureSettings::class);
+        try {
+            $captureSettings->refresh();
+        } catch (Exception $exception) {
+            $this->getServiceFromContainer(LoggerInterface::class)->error(
+                'ViewConfig::getAdyenCaptureSettings could not load the capture settings',
+                ['exception' => $exception]
+            );
+        }
+
+        return [
+            'merchantCaptureDelay' => $captureSettings->getRawMerchantCaptureDelay(),
+            'fromAdyen' => $captureSettings->isMerchantCaptureDelayFromAdyen(),
+            'payPalIntent' => $captureSettings->getPayPalIntent(),
+        ];
     }
 
     /**

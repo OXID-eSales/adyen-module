@@ -53,7 +53,6 @@ class ModuleSettings
     public const LIVE_PAYPAL_MERCHANT_ID = 'osc_adyen_LivePayPalMerchantId';
     public const LIVE_GOOGLE_PAY_MERCHANT_ID = 'osc_adyen_LiveGooglePayMerchantId';
     public const LANGUAGES = 'osc_adyen_Languages';
-    public const CAPTURE_DELAY = 'osc_adyen_CaptureDelay_';
 
     public const ACTIVE_PAYMENTS = 'osc_adyen_activePayments';
 
@@ -175,16 +174,6 @@ class ModuleSettings
         return (string)$settingValue;
     }
 
-    public function isManualCapture(string $paymentId): bool
-    {
-        return $this->getCaptureDelay($paymentId) === Module::ADYEN_CAPTURE_DELAY_MANUAL;
-    }
-
-    public function isImmediateCapture(string $paymentId): bool
-    {
-        return $this->getCaptureDelay($paymentId) === Module::ADYEN_CAPTURE_DELAY_IMMEDIATE;
-    }
-
     public function getLocaleForCountryIso(string $countryIso): string
     {
         // make sure provided keys and searched keys are in lower case
@@ -205,24 +194,6 @@ class ModuleSettings
     public function getActivePayments(): array
     {
         return (array)$this->getSettingValue(self::ACTIVE_PAYMENTS);
-    }
-
-    private function getCaptureDelay(string $paymentId): string
-    {
-        /** @var null|string $captureDelay */
-        $captureDelay = $this->getSettingValue(self::CAPTURE_DELAY . $paymentId);
-        $captureDelay = $captureDelay ?? '';
-
-        // PayPal no longer offers "days" (always authorised only, see Payment::collectPayments()).
-        // A value saved before is handled as "manual", so the capture stays possible in the backend.
-        if (
-            $paymentId === Module::PAYMENT_PAYPAL_ID
-            && $captureDelay === Module::ADYEN_CAPTURE_DELAY_DAYS
-        ) {
-            return Module::ADYEN_CAPTURE_DELAY_MANUAL;
-        }
-
-        return $captureDelay;
     }
 
     /**

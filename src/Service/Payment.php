@@ -16,6 +16,7 @@ use OxidSolutionCatalysts\Adyen\Core\Module;
 use OxidSolutionCatalysts\Adyen\Core\Module as ModuleCore;
 use OxidEsales\Eshop\Core\ViewConfig;
 use OxidSolutionCatalysts\Adyen\Model\AdyenAPIPayments;
+use OxidSolutionCatalysts\Adyen\Model\PayPalIntent;
 use OxidEsales\Eshop\Application\Model\User;
 use OxidSolutionCatalysts\Adyen\Traits\AdyenPayment;
 use OxidEsales\Eshop\Application\Model\Payment as PaymentModel;
@@ -114,15 +115,19 @@ class Payment extends PaymentBase
         $payments->setPlatformVersion(Module::MODULE_PLATFORM_VERSION);
         $payments->setPlatformIntegrator(Module::MODULE_PLATFORM_INTEGRATOR);
 
-        // PayPal is always authorised only. Adyen creates the PayPal order itself, with the
-        // capture delay of the merchant account unless the request says otherwise, while the
-        // PayPal SDK is loaded with the intent of the PayPal connection ("authorize" for an
-        // "authorisation & capture" connection, from /paymentMethods). The SDK refuses an order
-        // whose intent differs and closes the window. For the setting "immediate" the module
-        // captures right after the authorisation (PaymentGateway), for "manual" the capture is
-        // triggered in the shop backend.
+        // The capture settings at Adyen are the only source of truth (AdyenCaptureSettings).
+        // Adyen is always asked to authorise only, the module captures itself: right after the
+        // authorisation if the merchant account captures immediately (PaymentGateway), otherwise
+        // the capture is triggered in the shop backend. So every capture is recorded in the order
+        // history and refunds are possible from the backend.
+        // Exception: PayPal with a direct-capture connection (SALE, intent "capture" in
+        // /paymentMethods). The PayPal SDK is loaded with that intent and refuses an order Adyen
+        // creates with intent "authorize" for manualCapture, closing the window.
         $payments->setManualCapture(
-            ($paymentState['paymentMethod']['type'] ?? '') === 'paypal'
+            !(
+                ($paymentState['paymentMethod']['type'] ?? '') === 'paypal'
+                && $this->sessionSettings->getPayPalIntent() === PayPalIntent::CAPTURE
+            )
         );
 
         $payments->setDeliveryAddress($this->userAddressService->getAdyenDeliveryAddress($user));

@@ -9,14 +9,15 @@ declare(strict_types=1);
 
 namespace OxidSolutionCatalysts\Adyen\Tests\Integration\Model;
 
-use OxidEsales\EshopCommunity\Internal\Container\ContainerFactory;
 use OxidEsales\TestingLibrary\UnitTestCase;
 use OxidSolutionCatalysts\Adyen\Model\Payment;
 use OxidSolutionCatalysts\Adyen\Core\Module;
-use OxidSolutionCatalysts\Adyen\Service\ModuleSettings;
+use OxidSolutionCatalysts\Adyen\Tests\Integration\Traits\CaptureSettingsCache;
 
 class PaymentTest extends UnitTestCase
 {
+    use CaptureSettingsCache;
+
     public function setup(): void
     {
         parent::setUp();
@@ -47,6 +48,9 @@ class PaymentTest extends UnitTestCase
      */
     public function testIsAdyenPaymentAndCheckCapture($paymentId, $isManualCapture, $isImmediateCapture): void
     {
+        // the capture settings come from Adyen only: merchant account "manual", PayPal "authorize"
+        $this->setAdyenCaptureSettingsCache(Module::ADYEN_CAPTURE_DELAY_MANUAL, 'authorize');
+
         // Check:  isAdyenPayment
         $payment = oxNew(Payment::class);
         $payment->load($paymentId);
@@ -87,13 +91,23 @@ class PaymentTest extends UnitTestCase
         $payment->save();
     }
 
+    public function testPayPalDirectCaptureIsNeverManual(): void
+    {
+        $this->setAdyenCaptureSettingsCache(Module::ADYEN_CAPTURE_DELAY_MANUAL, 'capture');
+
+        $payment = oxNew(Payment::class);
+        $payment->load(Module::PAYMENT_PAYPAL_ID);
+        $this->assertFalse($payment->isAdyenManualCapture());
+        $this->assertTrue($payment->isAdyenImmediateCapture());
+
+        $payment = oxNew(Payment::class);
+        $payment->load(Module::PAYMENT_CREDITCARD_ID);
+        $this->assertTrue($payment->isAdyenManualCapture());
+    }
+
     public function providerTestPaymentData(): array
     {
-        /** @var ModuleSettings $moduleSettings */
-        $moduleSettings = ContainerFactory::getInstance()
-            ->getContainer()
-            ->get(ModuleSettings::class);
-
+        // matches the cache seeded in the test: merchant account "manual", PayPal "authorize"
         $paymentData = [
             [
                 'dummy',
@@ -105,8 +119,8 @@ class PaymentTest extends UnitTestCase
         foreach (array_keys(Module::PAYMENT_DEFINTIONS) as $paymentId) {
             $paymentData[] = [
                 $paymentId,
-                $moduleSettings->isManualCapture($paymentId),
-                $moduleSettings->isImmediateCapture($paymentId)
+                true,
+                false
             ];
         }
 

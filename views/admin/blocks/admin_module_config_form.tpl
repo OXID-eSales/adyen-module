@@ -18,6 +18,38 @@
             <b>[{if $oViewConf->checkAdyenHealth()}][{oxmultilang ident="GENERAL_YES"}][{else}][{oxmultilang ident="GENERAL_NO"}][{/if}]</b>
         </li>
     </ol><br />
+    [{* the capture settings at Adyen are the only source of truth, the module has no capture setting of its own *}]
+    [{assign var="adyenCapture" value=$oViewConf->getAdyenCaptureSettings()}]
+    <h3>[{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_HEAD"}]</h3>
+    <ol>
+        <li>
+            [{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_MERCHANT" suffix="COLON"}]
+            [{if !$adyenCapture.fromAdyen}]
+                <b>[{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_IMMEDIATE"}]</b>
+                ([{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_DEFAULT"}])
+            [{elseif $adyenCapture.merchantCaptureDelay == 'manual'}]
+                <b>[{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_MANUAL"}]</b>
+            [{elseif $adyenCapture.merchantCaptureDelay == 'immediate'}]
+                <b>[{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_IMMEDIATE"}]</b>
+            [{else}]
+                <b>[{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_IMMEDIATE"}]</b>
+                ([{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_DAYS"}]: [{$adyenCapture.merchantCaptureDelay}])
+            [{/if}]
+        </li>
+        <li>
+            [{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_PAYPAL" suffix="COLON"}]
+            [{if $adyenCapture.payPalIntent == 'capture'}]
+                <b>[{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_PAYPAL_SALE"}]</b>
+            [{elseif $adyenCapture.payPalIntent == 'authorize'}]
+                <b>[{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_PAYPAL_AUTH"}]</b>
+            [{else}]
+                <b>[{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_PAYPAL_UNKNOWN"}]</b>
+            [{/if}]
+        </li>
+        <li>
+            [{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_HINT"}]
+        </li>
+    </ol><br />
     <h3>[{oxmultilang ident="OSC_ADYEN_CONFIG_OPTIONS"}]</h3>
 [{/if}]
 [{$smarty.block.parent}]
