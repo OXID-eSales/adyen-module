@@ -38,6 +38,30 @@ final class ModuleSettingsTest extends UnitTestCase
         $this->assertSame($gettingValue, $sut->$gettingMethod());
     }
 
+    /**
+     * @dataProvider getCaptureDataProvider
+     */
+    public function testIsManualCapture(
+        string $varName,
+        string $paymentId
+    ): void {
+        $gettingValues = [
+            Module::ADYEN_CAPTURE_DELAY_MANUAL => true,
+            Module::ADYEN_CAPTURE_DELAY_IMMEDIATE => false,
+            // no "days" any more, a value saved before is handled as "manual"
+            Module::ADYEN_CAPTURE_DELAY_DAYS => true
+        ];
+
+        foreach ($gettingValues as $gettingKey => $gettingValue) {
+            $bridgeStub = $this->createPartialMock(ModuleSettingBridgeInterface::class, ['save', 'get']);
+            $bridgeStub->method('get')->willReturnMap([[$varName, Module::MODULE_ID, $gettingKey]]);
+            $sut = new ModuleSettings(
+                $bridgeStub
+            );
+            $this->assertSame($gettingValue, $sut->isManualCapture($paymentId));
+        }
+    }
+
     public function testSaveActivePayments(): void
     {
         $values = array_keys(Module::PAYMENT_DEFINTIONS);
@@ -211,5 +235,20 @@ final class ModuleSettingsTest extends UnitTestCase
                 'gettingValue' => false
             ]
         ];
+    }
+
+    public function getCaptureDataProvider(): array
+    {
+        $captureData = [];
+
+        foreach (Module::PAYMENT_DEFINTIONS as $paymentId => $paymentDef) {
+            if ($paymentDef['capturedelay']) {
+                $captureData[] = [
+                    'varName' => ModuleSettings::CAPTURE_DELAY . $paymentId,
+                    'paymentId' => $paymentId
+                ];
+            }
+        }
+        return $captureData;
     }
 }

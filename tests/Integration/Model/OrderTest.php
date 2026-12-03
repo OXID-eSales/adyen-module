@@ -9,13 +9,16 @@ declare(strict_types=1);
 
 namespace OxidSolutionCatalysts\Adyen\Tests\Integration\Model;
 
+use OxidEsales\Eshop\Core\Registry;
 use OxidSolutionCatalysts\Adyen\Model\Payment;
+use OxidEsales\Eshop\Application\Model\Payment as EshopModelPayment;
 use OxidEsales\TestingLibrary\UnitTestCase;
 use OxidSolutionCatalysts\Adyen\Model\Order;
 use OxidSolutionCatalysts\Adyen\Core\Module;
 use OxidSolutionCatalysts\Adyen\Service\Module as ModuleService;
-use OxidSolutionCatalysts\Adyen\Tests\Integration\Traits\CaptureSettingsCache;
+use OxidSolutionCatalysts\Adyen\Service\ModuleSettings;
 use OxidSolutionCatalysts\Adyen\Tests\Integration\Traits\Setting;
+use OxidSolutionCatalysts\Adyen\Tests\Integration\Traits\CaptureSettingsCache;
 
 class OrderTest extends UnitTestCase
 {
@@ -113,11 +116,12 @@ class OrderTest extends UnitTestCase
     /**
      * @dataProvider providerTestOrderData
      */
-    public function testIsAdyenManualCapture($orderId, $orderData, $paymentId, $paymentName, $merchantCaptureDelay): void
+    public function testIsAdyenManualCapture($orderId, $orderData, $paymentId, $paymentName, $paymentCapture): void
     {
-        // the capture settings come from Adyen only
-        $this->setAdyenCaptureSettingsCache($merchantCaptureDelay, 'authorize');
+        // PayPal connection "authorisation & capture": the module settings apply, no Adyen API call
+        $this->setAdyenCaptureSettingsCache(Module::ADYEN_CAPTURE_DELAY_MANUAL, 'authorize');
 
+        $config = Registry::getConfig();
         $orderMock = $this->getMockBuilder(Order::class)
             ->onlyMethods(['isAdyenOrder'])
             ->getMock();
@@ -126,12 +130,20 @@ class OrderTest extends UnitTestCase
             ->willReturn(true);
 
         $orderMock->load($orderId);
+        if (
+            'isNotExists' !== $config->getConfigParam(
+                ModuleSettings::CAPTURE_DELAY . $paymentId,
+                'isNotExists'
+            )
+        ) {
+            $this->updateModuleSetting(ModuleSettings::CAPTURE_DELAY . $paymentId, $paymentCapture);
+        }
 
-        $this->assertSame(
-            isset(Module::PAYMENT_DEFINTIONS[$paymentId])
-                && $merchantCaptureDelay === Module::ADYEN_CAPTURE_DELAY_MANUAL,
-            $orderMock->isAdyenManualCapture()
+        $isAdyenManualCapture = $paymentCapture === $config->getConfigParam(
+            ModuleSettings::CAPTURE_DELAY . $paymentId,
+            'dummy'
         );
+        $this->assertSame($isAdyenManualCapture, $orderMock->isAdyenManualCapture());
     }
 
     public function providerTestOrderData(): array

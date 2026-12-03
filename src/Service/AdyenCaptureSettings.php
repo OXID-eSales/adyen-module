@@ -19,15 +19,13 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * The capture settings configured at Adyen are the only source of truth, the module has no capture
- * setting of its own:
+ * The capture of a payment is set per payment in the module settings ("immediate" or "manual"),
+ * limited by what is configured at Adyen:
+ * - intent of the PayPal connection (`/paymentMethods`, see PayPalIntent): with a direct-capture
+ *   connection (SALE) PayPal always captures immediately, "manual" is not possible
  * - capture delay of the merchant account (Management API, `GET /merchants/{merchantId}`,
- *   needs the role "Management API - Account read" for the API credential)
- * - intent of the PayPal connection (`/paymentMethods`, see PayPalIntent)
- *
- * The module only knows "immediate" and "manual". A delay of n days is handled as "immediate":
- * the payment is captured automatically, there is nothing to do in the backend. Without the
- * Management API role the Adyen default applies: immediate capture.
+ *   needs the role "Management API - Account read" for the API credential), only shown on the
+ *   module settings page: it has to be "manual", otherwise Adyen captures itself
  *
  * The values are cached in the shop configuration (oxconfig) for CACHE_TTL seconds, as they are
  * also needed in webhooks and in the backend, and reloaded on the module settings page.
@@ -73,42 +71,44 @@ class AdyenCaptureSettings
     public function isManualCapture(string $paymentId): bool
     {
         return !$this->isPayPalDirectCapture($paymentId)
-            && $this->getMerchantCaptureDelay() === Module::ADYEN_CAPTURE_DELAY_MANUAL;
+            && $this->moduleSettings->isManualCapture($paymentId);
     }
 
     /**
-     * Captured right after the authorisation, by the module (PaymentGateway)
+     * Captured right after the authorisation: by the module (PaymentGateway), or by PayPal itself
+     * with a direct-capture connection
      */
     public function isImmediateCapture(string $paymentId): bool
     {
-        return !$this->isManualCapture($paymentId);
+        return $this->isPayPalDirectCapture($paymentId)
+            || $this->moduleSettings->isImmediateCapture($paymentId);
     }
 
     /**
-     * Ask Adyen in /payments to authorise only (additionalData.manualCapture). Always, except for
-     * PayPal with a direct-capture connection (SALE): the PayPal SDK is loaded with intent
-     * "capture" then and refuses an order Adyen creates with intent "authorize".
-     * With "immediate" the module captures right after the authorisation, so the capture is
-     * recorded in the order history and refunds are possible from the backend.
+     * The module setting "manual" for PayPal is not possible with a direct-capture connection
+     */
+    public function isCaptureDelayAllowed(string $paymentId, string $captureDelay): bool
+    {
+        return !($captureDelay === Module::ADYEN_CAPTURE_DELAY_MANUAL && $this->isPayPalDirectCapture($paymentId));
+    }
+
+    /**
+     * Ask Adyen in /payments to authorise only (additionalData.manualCapture), for PayPal with an
+     * "authorisation & capture" connection (AUTH): Adyen creates the PayPal order with intent
+     * "authorize" then, as the PayPal SDK is loaded with. The module captures itself, right after
+     * the authorisation ("immediate") or in the shop backend ("manual").
+     * Not with a direct-capture connection (SALE): the SDK is loaded with intent "capture" and
+     * refuses an order with intent "authorize", closing the window.
+     * Other payments: the capture delay of the merchant account applies, as in v2.2.1-rc.1.
      */
     public function isAuthoriseOnly(string $paymentId): bool
     {
-        return !$this->isPayPalDirectCapture($paymentId);
+        return $paymentId === Module::PAYMENT_PAYPAL_ID && !$this->isPayPalDirectCapture($paymentId);
     }
 
     public function isPayPalDirectCapture(string $paymentId): bool
     {
         return $paymentId === Module::PAYMENT_PAYPAL_ID && $this->getPayPalIntent() === PayPalIntent::CAPTURE;
-    }
-
-    /**
-     * "immediate" or "manual"
-     */
-    public function getMerchantCaptureDelay(): string
-    {
-        return $this->getRawMerchantCaptureDelay() === Module::ADYEN_CAPTURE_DELAY_MANUAL
-            ? Module::ADYEN_CAPTURE_DELAY_MANUAL
-            : Module::ADYEN_CAPTURE_DELAY_IMMEDIATE;
     }
 
     /**

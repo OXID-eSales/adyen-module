@@ -18,22 +18,25 @@
             <b>[{if $oViewConf->checkAdyenHealth()}][{oxmultilang ident="GENERAL_YES"}][{else}][{oxmultilang ident="GENERAL_NO"}][{/if}]</b>
         </li>
     </ol><br />
-    [{* the capture settings at Adyen are the only source of truth, the module has no capture setting of its own *}]
+    [{* capture settings at Adyen, limiting the capture options of the module *}]
     [{assign var="adyenCapture" value=$oViewConf->getAdyenCaptureSettings()}]
     <h3>[{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_HEAD"}]</h3>
+    [{if $oscAdyenCaptureError}]
+        <p style="color: #c00;"><b>[{oxmultilang ident=$oscAdyenCaptureError}]</b></p>
+    [{/if}]
     <ol>
         <li>
             [{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_MERCHANT" suffix="COLON"}]
             [{if !$adyenCapture.fromAdyen}]
-                <b>[{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_IMMEDIATE"}]</b>
-                ([{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_DEFAULT"}])
+                <b>[{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_DEFAULT"}]</b>
             [{elseif $adyenCapture.merchantCaptureDelay == 'manual'}]
                 <b>[{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_MANUAL"}]</b>
             [{elseif $adyenCapture.merchantCaptureDelay == 'immediate'}]
                 <b>[{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_IMMEDIATE"}]</b>
+                - [{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_NOT_MANUAL"}]
             [{else}]
-                <b>[{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_IMMEDIATE"}]</b>
-                ([{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_DAYS"}]: [{$adyenCapture.merchantCaptureDelay}])
+                <b>[{$adyenCapture.merchantCaptureDelay}] [{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_DAYS"}]</b>
+                - [{oxmultilang ident="OSC_ADYEN_CONFIG_CAPTURE_NOT_MANUAL"}]
             [{/if}]
         </li>
         <li>

@@ -16,7 +16,6 @@ use OxidSolutionCatalysts\Adyen\Core\Module;
 use OxidSolutionCatalysts\Adyen\Core\Module as ModuleCore;
 use OxidEsales\Eshop\Core\ViewConfig;
 use OxidSolutionCatalysts\Adyen\Model\AdyenAPIPayments;
-use OxidSolutionCatalysts\Adyen\Model\PayPalIntent;
 use OxidEsales\Eshop\Application\Model\User;
 use OxidSolutionCatalysts\Adyen\Traits\AdyenPayment;
 use OxidEsales\Eshop\Application\Model\Payment as PaymentModel;
@@ -43,6 +42,7 @@ class Payment extends PaymentBase
     private SessionSettings $sessionSettings;
     private OxNewService $oxNewService;
     private UserAddress $userAddressService;
+    private AdyenCaptureSettings $captureSettings;
 
     public function __construct(
         Context $context,
@@ -52,7 +52,8 @@ class Payment extends PaymentBase
         AdyenAPILineItemsService $ApiLineItemsService,
         SessionSettings $sessionSettings,
         OxNewService $oxNewService,
-        UserAddress $userAddressService
+        UserAddress $userAddressService,
+        AdyenCaptureSettings $captureSettings
     ) {
         $this->context = $context;
         $this->moduleSettings = $moduleSettings;
@@ -62,6 +63,7 @@ class Payment extends PaymentBase
         $this->sessionSettings = $sessionSettings;
         $this->oxNewService = $oxNewService;
         $this->userAddressService = $userAddressService;
+        $this->captureSettings = $captureSettings;
     }
 
     public function setPaymentResult(array $paymentResult): void
@@ -115,19 +117,11 @@ class Payment extends PaymentBase
         $payments->setPlatformVersion(Module::MODULE_PLATFORM_VERSION);
         $payments->setPlatformIntegrator(Module::MODULE_PLATFORM_INTEGRATOR);
 
-        // The capture settings at Adyen are the only source of truth (AdyenCaptureSettings).
-        // Adyen is always asked to authorise only, the module captures itself: right after the
-        // authorisation if the merchant account captures immediately (PaymentGateway), otherwise
-        // the capture is triggered in the shop backend. So every capture is recorded in the order
-        // history and refunds are possible from the backend.
-        // Exception: PayPal with a direct-capture connection (SALE, intent "capture" in
-        // /paymentMethods). The PayPal SDK is loaded with that intent and refuses an order Adyen
-        // creates with intent "authorize" for manualCapture, closing the window.
+        // Authorise only for PayPal with an "authorisation & capture" connection, see
+        // AdyenCaptureSettings::isAuthoriseOnly()
         $payments->setManualCapture(
-            !(
-                ($paymentState['paymentMethod']['type'] ?? '') === 'paypal'
-                && $this->sessionSettings->getPayPalIntent() === PayPalIntent::CAPTURE
-            )
+            ($paymentState['paymentMethod']['type'] ?? '') === 'paypal'
+            && $this->captureSettings->isAuthoriseOnly(Module::PAYMENT_PAYPAL_ID)
         );
 
         $payments->setDeliveryAddress($this->userAddressService->getAdyenDeliveryAddress($user));
