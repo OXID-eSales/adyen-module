@@ -21,22 +21,25 @@
                 <b>{% if oViewConf.checkAdyenHealth() %}{{ translate({ ident: "GENERAL_YES" }) }}{% else %}{{ translate({ ident: "GENERAL_NO" }) }}{% endif %}</b>
             </li>
         </ol><br />
-        {# the capture settings at Adyen are the only source of truth, the module has no capture setting of its own #}
+        {# capture settings at Adyen, limiting the capture options of the module #}
         {% set adyenCapture = oViewConf.getAdyenCaptureSettings() %}
         <h3>{{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_HEAD" }) }}</h3>
+        {% if oscAdyenCaptureError %}
+            <p style="color: #c00;"><b>{{ translate({ ident: oscAdyenCaptureError }) }}</b></p>
+        {% endif %}
         <ol>
             <li>
                 {{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_MERCHANT", suffix: "COLON" }) }}
                 {% if not adyenCapture.fromAdyen %}
-                    <b>{{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_IMMEDIATE" }) }}</b>
-                    ({{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_DEFAULT" }) }})
+                    <b>{{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_DEFAULT" }) }}</b>
                 {% elseif adyenCapture.merchantCaptureDelay == 'manual' %}
                     <b>{{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_MANUAL" }) }}</b>
                 {% elseif adyenCapture.merchantCaptureDelay == 'immediate' %}
                     <b>{{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_IMMEDIATE" }) }}</b>
+                    - {{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_NOT_MANUAL" }) }}
                 {% else %}
-                    <b>{{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_IMMEDIATE" }) }}</b>
-                    ({{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_DAYS" }) }}: {{ adyenCapture.merchantCaptureDelay }})
+                    <b>{{ adyenCapture.merchantCaptureDelay }} {{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_DAYS" }) }}</b>
+                    - {{ translate({ ident: "OSC_ADYEN_CONFIG_CAPTURE_NOT_MANUAL" }) }}
                 {% endif %}
             </li>
             <li>

@@ -9,11 +9,14 @@ declare(strict_types=1);
 
 namespace OxidSolutionCatalysts\Adyen\Tests\Integration\Model;
 
+use OxidEsales\EshopCommunity\Internal\Container\ContainerFactory;
+use OxidEsales\EshopCommunity\Internal\Framework\Module\Facade\ModuleSettingServiceInterface;
 use OxidSolutionCatalysts\Adyen\Model\Payment;
 use OxidEsales\TestingLibrary\UnitTestCase;
 use OxidSolutionCatalysts\Adyen\Model\Order;
 use OxidSolutionCatalysts\Adyen\Core\Module;
 use OxidSolutionCatalysts\Adyen\Service\Module as ModuleService;
+use OxidSolutionCatalysts\Adyen\Service\ModuleSettings;
 use OxidSolutionCatalysts\Adyen\Tests\Integration\Traits\CaptureSettingsCache;
 use OxidSolutionCatalysts\Adyen\Tests\Integration\Traits\Setting;
 
@@ -113,10 +116,10 @@ class OrderTest extends UnitTestCase
     /**
      * @dataProvider providerTestOrderData
      */
-    public function testIsAdyenManualCapture($orderId, $orderData, $paymentId, $paymentName, $merchantCaptureDelay): void
+    public function testIsAdyenManualCapture($orderId, $orderData, $paymentId, $paymentName, $paymentCapture): void
     {
-        // the capture settings come from Adyen only
-        $this->setAdyenCaptureSettingsCache($merchantCaptureDelay, 'authorize');
+        // PayPal connection "authorisation & capture": the module settings apply, no Adyen API call
+        $this->setAdyenCaptureSettingsCache(Module::ADYEN_CAPTURE_DELAY_MANUAL, 'authorize');
 
         $orderMock = $this->getMockBuilder(Order::class)
             ->onlyMethods(['isAdyenOrder'])
@@ -125,13 +128,33 @@ class OrderTest extends UnitTestCase
         $orderMock->method('isAdyenOrder')
             ->willReturn(true);
 
-        $orderMock->load($orderId);
+        $moduleSettingsServiceInterface = ContainerFactory::getInstance()
+            ->getContainer()
+            ->get(ModuleSettingServiceInterface::class);
 
-        $this->assertSame(
-            isset(Module::PAYMENT_DEFINTIONS[$paymentId])
-                && $merchantCaptureDelay === Module::ADYEN_CAPTURE_DELAY_MANUAL,
-            $orderMock->isAdyenManualCapture()
-        );
+        if ($paymentId == "TestId") {
+            $moduleSetting = false;
+        } else {
+            $moduleSetting = $moduleSettingsServiceInterface->getString(
+                ModuleSettings::CAPTURE_DELAY . $paymentId,
+                Module::MODULE_ID
+            );
+        }
+
+        $orderMock->load($orderId);
+        if ('isNotExists' !== $moduleSetting && $paymentId !== "TestId") {
+            $moduleSettingsServiceInterface->saveString(
+                ModuleSettings::CAPTURE_DELAY . $paymentId,
+                $paymentCapture,
+                Module::MODULE_ID
+            );
+        }
+
+        if (!$moduleSetting) {
+            $moduleSetting = "default";
+        }
+
+        $this->assertSame($paymentCapture == $moduleSetting, (bool) $orderMock->isAdyenManualCapture());
     }
 
     public function providerTestOrderData(): array

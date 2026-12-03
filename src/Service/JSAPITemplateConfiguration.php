@@ -12,6 +12,7 @@ use OxidSolutionCatalysts\Adyen\Core\ViewConfig as AdyenViewConfig;
 use OxidSolutionCatalysts\Adyen\Core\Module;
 use OxidEsales\Eshop\Application\Model\Payment;
 use OxidSolutionCatalysts\Adyen\Model\Payment as AdyenPayment;
+use OxidSolutionCatalysts\Adyen\Model\PayPalIntent;
 use Psr\Log\LoggerInterface;
 
 class JSAPITemplateConfiguration
@@ -22,6 +23,7 @@ class JSAPITemplateConfiguration
     private AdyenAPIResponsePaymentMethods $ApiResponsePaymentMethodsService;
     private ModuleSettings $moduleSettings;
     private JSAPITemplateCheckoutCreate $checkoutCreateService;
+    private AdyenCaptureSettings $captureSettings;
 
     public function __construct(
         TemplateEngineInterface $templateEngine,
@@ -29,7 +31,8 @@ class JSAPITemplateConfiguration
         AdyenAPIResponsePaymentMethods $ApiResponsePaymentMethodsService,
         LoggerInterface $logger,
         ModuleSettings $moduleSettings,
-        JSAPITemplateCheckoutCreate $checkoutCreateService
+        JSAPITemplateCheckoutCreate $checkoutCreateService,
+        AdyenCaptureSettings $captureSettings
     ) {
         $this->templateEngine = $templateEngine;
         $this->logger = $logger;
@@ -37,6 +40,7 @@ class JSAPITemplateConfiguration
         $this->ApiResponsePaymentMethodsService = $ApiResponsePaymentMethodsService;
         $this->moduleSettings = $moduleSettings;
         $this->checkoutCreateService = $checkoutCreateService;
+        $this->captureSettings = $captureSettings;
     }
 
     public function getConfiguration(
@@ -126,6 +130,12 @@ class JSAPITemplateConfiguration
                 ],
             ),
             'payPalMerchantId' => $this->moduleSettings->getPayPalMerchantId(),
+            // The PayPal SDK refuses an order whose intent differs from the one the button was
+            // rendered with. Adyen creates the order with the intent of the PayPal connection
+            // (SALE: "capture"), unless manualCapture is sent ("authorize").
+            'payPalIntent' => $this->captureSettings->isPayPalDirectCapture(Module::PAYMENT_PAYPAL_ID)
+                ? PayPalIntent::CAPTURE
+                : PayPalIntent::AUTHORIZE,
         ];
     }
 
